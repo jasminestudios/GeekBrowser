@@ -55,6 +55,14 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     }
 
     func loadURL(_ url: URL) { webView.load(URLRequest(url: url)) }
+
+    /// Load the tab's saved URL the first time it becomes visible. Restored tabs
+    /// carry a `urlString` but defer the actual network load until displayed, so
+    /// background tabs don't all fetch at launch.
+    func loadIfNeeded() {
+        guard webView.url == nil, !isLoading, !urlString.isEmpty else { return }
+        load(urlString)
+    }
     func goBack()    { webView.goBack() }
     func goForward() { webView.goForward() }
     func reload()    { webView.reload() }

@@ -8,7 +8,9 @@ struct WebView: UIViewRepresentable {
     @ObservedObject var tab: TabModel
 
     func makeUIView(context: Context) -> WKWebView {
-        tab.webView
+        let webView = tab.webView
+        tab.loadIfNeeded()   // lazily load a restored tab's saved URL on first display
+        return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
