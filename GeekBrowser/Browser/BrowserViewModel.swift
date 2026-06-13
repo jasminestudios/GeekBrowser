@@ -66,6 +66,9 @@ final class BrowserViewModel: ObservableObject {
         tabManager.selectedTab?.reload()
     }
 
+    func nextTab() { tabManager.selectAdjacent(offset: 1); syncAddressFromSelection() }
+    func prevTab() { tabManager.selectAdjacent(offset: -1); syncAddressFromSelection() }
+
     /// Focus the address field (Cmd-L). AddressBarView mirrors `isEditing` into
     /// its FocusState, so setting this raises the keyboard / selects the field.
     func focusAddressBar() {

@@ -54,6 +54,14 @@ final class TabManager: ObservableObject {
         return tab
     }
 
+    /// Select the tab `offset` positions from the current one (wrapping).
+    func selectAdjacent(offset: Int) {
+        guard !tabs.isEmpty,
+              let current = tabs.firstIndex(where: { $0.id == selectedTabID }) else { return }
+        let next = ((current + offset) % tabs.count + tabs.count) % tabs.count
+        select(tabs[next])
+    }
+
     func select(_ tab: TabModel) {
         selectedTabID = tab.id
         guard !ephemeral else { return }
