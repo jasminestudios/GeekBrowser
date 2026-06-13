@@ -170,11 +170,34 @@ struct WebView: UIViewRepresentable {
 
 ## 7. 마일스톤 체크리스트
 
-- [ ] P0 신규 SwiftUI 프로젝트 빌드/실행
-- [ ] P1 DB·매니저·인스트럭션 이식 + 단위 테스트
-- [ ] P2 단일 탭 URL 로드(WebView Representable)
-- [ ] P3 멀티탭 셸 UI(주소창/탭바)
-- [ ] P4 추천·북마크·히스토리·콘솔
-- [ ] P5 설정·테마·단축키
-- [ ] P6 멀티윈도우·딥링크·ShareTo
-- [ ] P7 안정화(강제언랩 제거·observer 정리)·회귀 검증
+### 핵심 마이그레이션 (완료)
+- [x] P0 신규 SwiftUI 프로젝트 빌드/실행 — `85f9a0e`
+- [x] P1 DB·매니저·인스트럭션 이식 + 단위 테스트 — `514b760`
+- [x] P2 단일 탭 URL 로드(WebView Representable) — `b2a3522`
+- [x] P3 멀티탭 셸 UI(주소창/타이틀/탭바) — `7e87556`
+- [x] P4 추천(북마크/히스토리/탭/명령) — `d63111f`
+- [x] P5 설정·테마(다크모드)·웹 검색 — `5e4ff2d`
+- [x] P6 딥링크 `geekbrowser://`·ShareTo 확장 — `e240f49`
+- [x] P7 안정화(DB I/O 강제언랩 제거)·회귀 검증 — `c706a83`
+
+### 폴리시 (완료)
+- [x] P8 파비콘 + 데스크톱 모드 — `4e99f32`
+- [x] P9 새 탭 시작 페이지(top sites) — `c93a08f`
+- [x] P10 개발자 콘솔(JS console 캡처) — `8fc7e55`
+- [x] P11 테스트 DB 격리(오염/플래키 수정) — `e19e1e2`
+- [x] P12 광고 차단(WKContentRuleList) — `ba11738`
+- [x] P13 시크릿 모드 UI — `5ee644c`
+- [x] P14 XCUITest 타깃(상호작용 검증) — `644b52f`
+- [x] P15 find-in-page(`/foo`) — `413ee05`
+- [x] P16 매니저 connection `try!` 정리 — `87c6d60`
+- [x] P17 시크릿 ephemerality(디스크 무흔적) — `ceebb95`
+- [x] P18 하드웨어 키보드 단축키 — `b5aac80`
+
+**상태:** 19개 커밋, 테스트 43개(40 유닛 + 3 UI) 그린. 멀티윈도우 창별 격리는
+WindowGroup 다중 창은 지원하되 탭은 현재 공유 세션을 쓰며, 창별 격리는 향후 과제.
+
+### 남은 선택 과제
+- [ ] 전체 커스텀 색상 테마 시스템 (시스템 다크/라이트는 동작 중)
+- [ ] 창별(per-scene) 탭 격리 — `@SceneStorage` + 매니저 지연 초기화
+- [ ] 파비콘 FaviconTable 캐싱
+- [ ] 키보드 단축키/명령 설정 편집기
