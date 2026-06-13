@@ -9,7 +9,8 @@ struct WebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let webView = tab.webView
-        tab.loadIfNeeded()   // lazily load a restored tab's saved URL on first display
+        tab.applyContentBlocking()  // apply ad blocking when the tab is shown
+        tab.loadIfNeeded()          // lazily load a restored tab's saved URL on first display
         return webView
     }
 

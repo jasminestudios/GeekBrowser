@@ -57,6 +57,10 @@ struct BrowserView: View {
         .onChange(of: settings.desktopMode) { _ in
             viewModel.tabManager.selectedTab?.reload()  // apply desktop/mobile preference
         }
+        .onChange(of: settings.adblock) { _ in
+            viewModel.tabManager.tabs.forEach { $0.applyContentBlocking() }
+            viewModel.tabManager.selectedTab?.reload()
+        }
     }
 
     private func progressBar(for tab: TabModel) -> some View {

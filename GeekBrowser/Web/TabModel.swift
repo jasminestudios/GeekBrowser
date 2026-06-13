@@ -68,6 +68,21 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
 
     func clearConsole() { consoleEntries.removeAll() }
 
+    /// Add or remove the ad-blocking content rule list based on the current
+    /// Settings.adblock value. Safe to call repeatedly (e.g. when the toggle
+    /// changes); only affects content rule lists, not user scripts/handlers.
+    func applyContentBlocking() {
+        let ucc = webView.configuration.userContentController
+        if Settings.shared.adblock {
+            ContentBlocker.shared.ruleList { list in
+                guard let list else { return }
+                ucc.add(list)
+            }
+        } else {
+            ucc.removeAllContentRuleLists()
+        }
+    }
+
     init(id: Int, workspace: Workspace = .normal, urlString: String = "") {
         self.id = id
         self.workspace = workspace
