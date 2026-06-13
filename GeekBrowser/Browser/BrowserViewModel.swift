@@ -20,9 +20,9 @@ final class BrowserViewModel: ObservableObject {
     }
 
     init() {
-        // Restore persisted tabs; open a starter tab on a clean install.
+        // Restore persisted tabs; open an empty start-page tab on a clean install.
         if normalTabManager.restoreTabs() == nil {
-            normalTabManager.newTab(urlString: "https://duckduckgo.com")
+            normalTabManager.newTab()
         }
         syncAddressFromSelection()
     }
@@ -41,6 +41,16 @@ final class BrowserViewModel: ObservableObject {
     func newTab() {
         tabManager.newTab()
         addressText = ""
+    }
+
+    /// Load a URL into the currently selected tab (used by the new-tab start page).
+    func openInCurrentTab(_ urlString: String) {
+        if let tab = tabManager.selectedTab {
+            tab.load(urlString)
+        } else {
+            tabManager.newTab(urlString: urlString)
+        }
+        syncAddressFromSelection()
     }
 
     /// Handle an incoming `geekbrowser://` deep link or http(s) URL (from the

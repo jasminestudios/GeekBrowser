@@ -20,10 +20,14 @@ struct BrowserView: View {
 
                 ZStack(alignment: .top) {
                     VStack(spacing: 0) {
-                        TitleBarView(tab: tab)
-                        Divider()
-                        WebView(tab: tab)
-                            .id(tab.id)
+                        if tab.urlString.isEmpty {
+                            NewTabView { viewModel.openInCurrentTab($0) }
+                        } else {
+                            TitleBarView(tab: tab)
+                            Divider()
+                            WebView(tab: tab)
+                                .id(tab.id)
+                        }
                     }
                     if viewModel.isEditing && !viewModel.suggestions.isEmpty {
                         SuggestionsView(items: viewModel.suggestions, onSelect: viewModel.choose)
