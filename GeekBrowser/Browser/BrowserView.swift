@@ -5,6 +5,8 @@ import SwiftUI
 /// TabBar) around the web content.
 struct BrowserView: View {
     @StateObject private var viewModel = BrowserViewModel()
+    @StateObject private var settings = AppSettings()
+    @State private var showingSettings = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -12,7 +14,8 @@ struct BrowserView: View {
                 AddressBarView(tab: tab,
                                text: $viewModel.addressText,
                                isEditing: $viewModel.isEditing,
-                               onSubmit: viewModel.submitAddress)
+                               onSubmit: viewModel.submitAddress,
+                               onSettings: { showingSettings = true })
                 progressBar(for: tab)
 
                 ZStack(alignment: .top) {
@@ -31,6 +34,10 @@ struct BrowserView: View {
             }
 
             TabBarView(tabManager: viewModel.tabManager, onNewTab: viewModel.newTab)
+        }
+        .preferredColorScheme(settings.colorScheme)
+        .sheet(isPresented: $showingSettings) {
+            SettingsSheet(settings: settings)
         }
         .onReceive(viewModel.tabManager.$selectedTabID) { _ in
             viewModel.syncAddressFromSelection()

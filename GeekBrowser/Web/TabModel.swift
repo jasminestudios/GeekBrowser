@@ -48,12 +48,18 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     /// domains and search terms behave the same as in the original browser.
     func load(_ input: String) {
         guard let instruction = InstructionParser.shared.parse(str: input) else { return }
-        let target: String?
+        let url: URL?
         switch instruction.type {
-        case .url:        target = instruction.url
-        default:          target = instruction.url ?? input  // search handled in later phases
+        case .url:
+            url = instruction.url.flatMap { URL(string: $0) }
+        case .webSearch:
+            url = SearchURLBuilder.url(for: instruction.searchString ?? input)
+        default:
+            // text search / commands aren't navigations yet; fall back to search.
+            url = instruction.url.flatMap { URL(string: $0) } ?? SearchURLBuilder.url(for: input)
         }
-        guard let target, let url = URL(string: target) else { return }
+        guard let url else { return }
+        urlString = url.absoluteString
         webView.load(URLRequest(url: url))
     }
 
