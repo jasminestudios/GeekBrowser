@@ -1,0 +1,104 @@
+.vimiumReset {
+    background: none;
+    border: none;
+    bottom: auto;
+    box-shadow: none;
+    color: black;
+    cursor: auto;
+    display: inline;
+    float: none;
+    font-family : "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+    font-size: inherit;
+    font-style: normal;
+    font-variant: normal;
+    font-weight: normal;
+    height: auto;
+    left: auto;
+    letter-spacing: 0;
+    line-height: 100%;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    min-height: 0;
+    min-width: 0;
+    opacity: 1;
+    padding: 0;
+    position: static;
+    right: auto;
+    text-align: left;
+    text-decoration: none;
+    text-indent: 0;
+    text-shadow: none;
+    text-transform: none;
+    top: auto;
+    vertical-align: baseline;
+    white-space: normal;
+    width: auto;
+    z-index: 2147483647;
+}
+
+div.internalVimiumHintMarker {
+    position: absolute !important;
+    display: block !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 13px !important;
+    padding: 3px 3px !important;
+/*background-color: #feda31 !important;*/
+    background-color: rgba(254, 218, 49, 0.8) !important;
+    border: 0 !important;
+    border-radius: 35% !important;
+/*    box-shadow: 2px 2px 0 #b39922 !important;*/
+    z-index: 2147483648;
+}
+
+div.selectedInternalVimiumHintMarker {
+    position: absolute !important;
+    display: block !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 13px !important;
+    padding: 3px 3px !important;
+/*    background-color: rgba(254, 218, 49, 1.0) !important;
+    border: 1px solid rgba(244, 208, 39, 1.0) !important;*/
+
+    background-color: rgba(211, 17, 69, 0.9) !important;
+/*    background-color: rgba(0, 122, 255, 1.0) !important;*/
+
+    /*background-color: #d31145 !important;*/
+    border-radius: 35% !important;
+/*    box-shadow: 2px 2px 0 #b30125 !important;*/
+    z-index: 2147483648
+}
+
+div.internalVimiumHintMarker span {
+    color: #53452e;
+    font-family: "-apple-system";
+    font-weight: normal;
+    text-align: center;
+}
+
+div.selectedInternalVimiumHintMarker span {
+    color: #ffffff;
+    font-family: "-apple-system";
+    font-weight: normal;
+    text-align: center;
+}
+
+div.internalVimiumHintMarker > .matchingCharacter {
+    color: #d31145;
+    /*color: #000000;*/
+    font-weight: bold;
+    font-size: 16px !important;
+}
+
+div.selectedInternalVimiumHintMarker > .matchingCharacter {
+    color: #ffffff;
+    font-size: 16px !important;
+}
+
+/*body {*/
+/*    overflow: scroll !important;*/
+/*}*/

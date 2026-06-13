@@ -15,20 +15,36 @@ enum LinkHintScripts {
         // Order matters: settings.js defines window.getSettings(), which
         // injected.js calls at load; link-hints.js then uses the populated
         // `settings` object.
-        guard let settings = load("settings"),
-              let injected = load("injected"),
-              let hints = load("link-hints") else { return nil }
+        guard let settings = load("settings", "js"),
+              let injected = load("injected", "js"),
+              let hints = load("link-hints", "js") else { return nil }
+        let css = load("injected", "css") ?? ""
         let source = """
         var sbConsole = { log: function(){}, error: function(){} };
         \(settings)
         \(injected)
         \(hints)
+        \(cssInjection(css))
         """
         return WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     }
 
-    private static func load(_ name: String) -> String? {
-        guard let path = Bundle.main.path(forResource: name, ofType: "js") else { return nil }
+    /// Inject the Vimium hint-marker stylesheet as a <style> tag so hint labels
+    /// are actually visible (the engine only sets class names + positions).
+    private static func cssInjection(_ css: String) -> String {
+        let escaped = css
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "'", with: "\\'")
+        return """
+        (function(){ var s=document.createElement('style'); s.innerHTML='\(escaped)';
+          (document.head||document.documentElement).appendChild(s); })();
+        """
+    }
+
+    private static func load(_ name: String, _ ext: String) -> String? {
+        guard let path = Bundle.main.path(forResource: name, ofType: ext) else { return nil }
         return try? String(contentsOfFile: path, encoding: .utf8)
     }
 }

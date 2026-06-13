@@ -259,6 +259,11 @@ extension TabModel: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // Re-acquire keyboard focus after navigation so keyboard browsing keeps
+        // working once a link is followed (the content view resigns on nav).
+        if mode != .edit, webView.window != nil {
+            webView.becomeFirstResponder()
+        }
         // Record browse history for normal tabs only (never incognito).
         guard workspace != .incognito,
               let url = webView.url?.absoluteString,

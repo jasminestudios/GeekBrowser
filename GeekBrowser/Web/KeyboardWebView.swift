@@ -12,6 +12,16 @@ final class KeyboardWebView: WKWebView {
 
     override var canBecomeFirstResponder: Bool { true }
 
+    /// Re-acquire keyboard focus whenever the web view (re)enters the hierarchy
+    /// — e.g. after a SwiftUI tab switch — unless a text field is being edited.
+    /// Without this, switching tabs left keyboard browsing dead.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil, tabModel?.mode != .edit {
+            DispatchQueue.main.async { [weak self] in self?.becomeFirstResponder() }
+        }
+    }
+
     override var keyCommands: [UIKeyCommand]? {
         let esc = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escape))
         switch tabModel?.mode {

@@ -26,6 +26,7 @@
 		4E7F507BA134B60A715F2BDA /* StringExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E0225FE0A574135BA7B370 /* StringExtensions.swift */; };
 		508520923D46944471CD7033 /* KeyboardWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C940239D7EF297D75D7763A /* KeyboardWebView.swift */; };
 		50ED4681700F1E59B36BB869 /* SuggestionsProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53442DC3BF3102F3A580B22C /* SuggestionsProviderTests.swift */; };
+		5D030379842D3A7CE9E7DE9A /* injected.css in Resources */ = {isa = PBXBuildFile; fileRef = C6B6306F3D907EEC8E8FB9CB /* injected.css */; };
 		5D5C501C8F87D4F90B1DDE53 /* InstructionParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C3AF2B92BAD0ACEC988C33 /* InstructionParser.swift */; };
 		5F53D94D6402EE42D9F77005 /* CurrentTabTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9E22B452025B5C745758D1 /* CurrentTabTable.swift */; };
 		613C2FD14130C3BB0805EDD9 /* NetworkUtilTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E16B0B7763065CC32BB4F24 /* NetworkUtilTests.swift */; };
@@ -187,6 +188,7 @@
 		C3F8E254C37C63032EB4C0B2 /* BrowserViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViewModel.swift; sourceTree = "<group>"; };
 		C5A26AD9408CECDFF91786AD /* console.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = console.js; sourceTree = "<group>"; };
 		C5B484BB919B2D512213C04C /* DatabaseTestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseTestCase.swift; sourceTree = "<group>"; };
+		C6B6306F3D907EEC8E8FB9CB /* injected.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = injected.css; sourceTree = "<group>"; };
 		C7A4EBA03FCF193FB33CD343 /* SessionTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTable.swift; sourceTree = "<group>"; };
 		CB7EC4AB3834D2AC9D56C160 /* AddressBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressBarView.swift; sourceTree = "<group>"; };
 		CE89F016E91AE156AED58D88 /* search.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = search.js; sourceTree = "<group>"; };
@@ -342,6 +344,7 @@
 				07B826017CEEBEF31F444713 /* fullscreen.js */,
 				E64919D02A9DA2BDDF030F5F /* google.js */,
 				BF02CE39E1E37D6A185C69F8 /* history.js */,
+				C6B6306F3D907EEC8E8FB9CB /* injected.css */,
 				DE4A3EBFE4E8502A45938C40 /* injected.js */,
 				7BBF04EE025AC48DF0F40138 /* link-hints.js */,
 				CE89F016E91AE156AED58D88 /* search.js */,
@@ -661,6 +664,7 @@
 				01D9688785A8D27A3EF27260 /* fullscreen.js in Resources */,
 				C1EE56BAB7F4678D8AA591E4 /* google.js in Resources */,
 				2E1A38E013058153936A203A /* history.js in Resources */,
+				5D030379842D3A7CE9E7DE9A /* injected.css in Resources */,
 				1FD33926A8600EE852468D57 /* injected.js in Resources */,
 				682A5814A5D18FF0F827E27C /* link-hints.js in Resources */,
 				BF07625E47E8904851866193 /* search.js in Resources */,
