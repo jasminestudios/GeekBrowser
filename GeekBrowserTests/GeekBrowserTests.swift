@@ -25,4 +25,14 @@ final class GeekBrowserTests: DatabaseTestCase {
         XCTAssertFalse(vm.isIncognito)
         XCTAssertTrue(vm.tabManager === normalManager)
     }
+
+    func testCloseCurrentTabAlwaysLeavesATab() throws {
+        let vm = BrowserViewModel()
+        vm.newTab()
+        XCTAssertGreaterThanOrEqual(vm.tabManager.tabs.count, 1)
+        // Close down to (and past) the last tab; a fresh one should be opened.
+        for _ in 0..<(vm.tabManager.tabs.count + 1) { vm.closeCurrentTab() }
+        XCTAssertEqual(vm.tabManager.tabs.count, 1, "closing the last tab opens a new one")
+        XCTAssertNotNil(vm.tabManager.selectedTab)
+    }
 }

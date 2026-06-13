@@ -55,6 +55,25 @@ final class BrowserViewModel: ObservableObject {
         addressText = ""
     }
 
+    func closeCurrentTab() {
+        guard let tab = tabManager.selectedTab else { return }
+        tabManager.closeTab(tab)
+        if tabManager.tabs.isEmpty { tabManager.newTab() }
+        syncAddressFromSelection()
+    }
+
+    func reloadCurrentTab() {
+        tabManager.selectedTab?.reload()
+    }
+
+    /// Focus the address field (Cmd-L). AddressBarView mirrors `isEditing` into
+    /// its FocusState, so setting this raises the keyboard / selects the field.
+    func focusAddressBar() {
+        addressText = tabManager.selectedTab?.urlString ?? ""
+        isEditing = true
+        updateSuggestions()
+    }
+
     /// Load a URL into the currently selected tab (used by the new-tab start page).
     func openInCurrentTab(_ urlString: String) {
         if let tab = tabManager.selectedTab {

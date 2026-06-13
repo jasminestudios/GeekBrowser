@@ -49,6 +49,7 @@ struct BrowserView: View {
                        onToggleIncognito: viewModel.toggleWorkspace)
         }
         .tint(viewModel.isIncognito ? .purple : .accentColor)
+        .background(keyboardCommands)
         .preferredColorScheme(settings.colorScheme)
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)
@@ -66,6 +67,20 @@ struct BrowserView: View {
             viewModel.tabManager.tabs.forEach { $0.applyContentBlocking() }
             viewModel.tabManager.selectedTab?.reload()
         }
+    }
+
+    /// Invisible buttons that register hardware-keyboard shortcuts (iPad/Mac).
+    /// Cmd-F is handled natively by the web view's find interaction.
+    private var keyboardCommands: some View {
+        Group {
+            Button("New Tab", action: viewModel.newTab).keyboardShortcut("t", modifiers: .command)
+            Button("Close Tab", action: viewModel.closeCurrentTab).keyboardShortcut("w", modifiers: .command)
+            Button("Reload", action: viewModel.reloadCurrentTab).keyboardShortcut("r", modifiers: .command)
+            Button("Open Location", action: viewModel.focusAddressBar).keyboardShortcut("l", modifiers: .command)
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     private var privateBanner: some View {
