@@ -24,6 +24,7 @@
 		393C3CF93F65B8BEB4C56C22 /* blockerList.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D4DEA760E061CC94BBC6C6F /* blockerList.json */; };
 		41625D55765546CB4F980880 /* BookmarkTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E74095B288456F786AE0D6 /* BookmarkTable.swift */; };
 		4E7F507BA134B60A715F2BDA /* StringExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E0225FE0A574135BA7B370 /* StringExtensions.swift */; };
+		508520923D46944471CD7033 /* KeyboardWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C940239D7EF297D75D7763A /* KeyboardWebView.swift */; };
 		50ED4681700F1E59B36BB869 /* SuggestionsProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53442DC3BF3102F3A580B22C /* SuggestionsProviderTests.swift */; };
 		5D5C501C8F87D4F90B1DDE53 /* InstructionParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C3AF2B92BAD0ACEC988C33 /* InstructionParser.swift */; };
 		5F53D94D6402EE42D9F77005 /* CurrentTabTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9E22B452025B5C745758D1 /* CurrentTabTable.swift */; };
@@ -163,6 +164,7 @@
 		6972C2AE6B4DFED7639CA219 /* SearchAndSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchAndSettingsTests.swift; sourceTree = "<group>"; };
 		6AC7E1DCA6DB740235F774CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6BE909B248E1FC66D566591B /* URLShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLShare.swift; sourceTree = "<group>"; };
+		6C940239D7EF297D75D7763A /* KeyboardWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardWebView.swift; sourceTree = "<group>"; };
 		6E16B0B7763065CC32BB4F24 /* NetworkUtilTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkUtilTests.swift; sourceTree = "<group>"; };
 		6FE3CC4A81C2DA58573A2D4F /* NetworkUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkUtil.swift; sourceTree = "<group>"; };
 		70E74095B288456F786AE0D6 /* BookmarkTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTable.swift; sourceTree = "<group>"; };
@@ -285,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				5F64086064453C55DB3C55B0 /* BrowserMode.swift */,
+				6C940239D7EF297D75D7763A /* KeyboardWebView.swift */,
 				60831A187483963858F65EC6 /* LinkHintScripts.swift */,
 				1256FF9D6832B408A18E1DB5 /* TabModel.swift */,
 				080F893FE57AA6C11E3F6698 /* WebView.swift */,
@@ -693,6 +696,7 @@
 				D76BFD6CE4EB2E3AD10A4147 /* GeekBrowserApp.swift in Sources */,
 				C7130EC351F6131D1E0A527A /* HistoryTable.swift in Sources */,
 				5D5C501C8F87D4F90B1DDE53 /* InstructionParser.swift in Sources */,
+				508520923D46944471CD7033 /* KeyboardWebView.swift in Sources */,
 				D4A8FA6D9EF870500B9674E8 /* LinkHintScripts.swift in Sources */,
 				EF212A5F1CD105D3E1350ECA /* Logger.swift in Sources */,
 				2687E85460E9DDAA6712783A /* MetadataTable.swift in Sources */,

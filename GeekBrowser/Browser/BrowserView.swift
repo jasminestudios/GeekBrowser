@@ -50,6 +50,12 @@ struct BrowserView: View {
         }
         .tint(viewModel.isIncognito ? .purple : .accentColor)
         .background(keyboardCommands)
+        .onChange(of: viewModel.isEditing) { editing in
+            // Address-bar editing → edit mode so the web key layer yields keys
+            // to the field (and restores view mode when done).
+            guard let tab = viewModel.tabManager.selectedTab, tab.mode != .link else { return }
+            tab.mode = editing ? .edit : .view
+        }
         .preferredColorScheme(settings.colorScheme)
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)

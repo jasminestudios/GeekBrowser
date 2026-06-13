@@ -52,7 +52,7 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     })();
     """
 
-    lazy var webView: WKWebView = {
+    lazy var webView: KeyboardWebView = {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
 
@@ -87,7 +87,8 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         config.userContentController.add(proxy, name: "console")
         config.userContentController.add(proxy, name: "focusState")
 
-        let webView = WKWebView(frame: .zero, configuration: config)
+        let webView = KeyboardWebView(frame: .zero, configuration: config)
+        webView.tabModel = self
         webView.allowsBackForwardNavigationGestures = true
         webView.isFindInteractionEnabled = true  // native find bar (Cmd-F)
         webView.navigationDelegate = self
