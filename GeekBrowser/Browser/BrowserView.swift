@@ -1,9 +1,11 @@
 import SwiftUI
+import Combine
 
 /// Root SwiftUI view of the browser. Replaces the UIKit `BrowserViewController`
 /// shell, composing the extracted bar components (AddressBar / TitleBar /
 /// TabBar) around the web content.
 struct BrowserView: View {
+    let keyboardRouter: KeyboardRouter
     @StateObject private var viewModel = BrowserViewModel()
     @StateObject private var settings = AppSettings()
     @State private var showingSettings = false
@@ -28,7 +30,7 @@ struct BrowserView: View {
                         } else {
                             TitleBarView(tab: tab)
                             Divider()
-                            WebView(tab: tab, actions: keyboardActions(for: tab))
+                            WebView(tab: tab)
                                 .id(tab.id)
                         }
                     }
@@ -50,12 +52,14 @@ struct BrowserView: View {
         }
         .tint(viewModel.isIncognito ? .purple : .accentColor)
         .background(keyboardCommands)
+        .onAppear { wireKeyboardRouter() }
         .onChange(of: viewModel.isEditing) { editing in
-            // Address-bar editing → edit mode so the web key layer yields keys
+            // Address-bar editing → edit mode so the root key layer yields keys
             // to the field (and restores view mode when done).
             guard let tab = viewModel.tabManager.selectedTab, tab.mode != .link else { return }
             tab.mode = editing ? .edit : .view
         }
+        .onReceive(selectedModePublisher) { keyboardRouter.mode = $0 }
         .preferredColorScheme(settings.colorScheme)
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)
@@ -89,17 +93,35 @@ struct BrowserView: View {
         .accessibilityHidden(true)
     }
 
-    /// Keyboard-browsing actions for the web container's key commands.
-    private func keyboardActions(for tab: TabModel) -> KeyboardActions {
-        KeyboardActions(
-            newTab: viewModel.newTab,
-            closeTab: viewModel.closeCurrentTab,
-            nextTab: viewModel.nextTab,
-            prevTab: viewModel.prevTab,
-            focusAddress: viewModel.focusAddressBar,
-            reload: { tab.reload() },
-            goBack: { tab.goBack() },
-            goForward: { tab.goForward() })
+    /// Publisher of the selected tab's keyboard mode (re-subscribes on tab switch).
+    private var selectedModePublisher: AnyPublisher<BrowserMode, Never> {
+        viewModel.tabManager.selectedTab?.$mode.eraseToAnyPublisher()
+            ?? Just(.view).eraseToAnyPublisher()
+    }
+
+    /// Point the root key-command router at the current tab / view model. The
+    /// closures look the selected tab up at call time, so they don't need
+    /// re-wiring when the tab changes.
+    private func wireKeyboardRouter() {
+        let vm = viewModel
+        let r = keyboardRouter
+        func tab() -> TabModel? { vm.tabManager.selectedTab }
+        r.hint = { tab()?.enterLinkHints(newTab: false) }
+        r.hintNewTab = { tab()?.enterLinkHints(newTab: true) }
+        r.escape = { if tab()?.mode == .link { tab()?.exitLinkHints() } }
+        r.openHint = { tab()?.openSelectedHint() }
+        r.deleteHint = { tab()?.deleteLinkHint() }
+        r.typeHint = { tab()?.typeLinkHint($0) }
+        r.reload = { tab()?.reload() }
+        r.newTab = vm.newTab
+        r.closeTab = vm.closeCurrentTab
+        r.nextTab = vm.nextTab
+        r.prevTab = vm.prevTab
+        r.back = { tab()?.goBack() }
+        r.forward = { tab()?.goForward() }
+        r.openLocation = vm.focusAddressBar
+        r.scrollToBottom = { tab()?.scrollToPageBottom() }
+        r.scroll = { dx, dy in tab()?.scrollBy(dx: dx, dy: dy) }
     }
 
     private var privateBanner: some View {
@@ -134,5 +156,5 @@ struct BrowserView: View {
 }
 
 #Preview {
-    BrowserView()
+    BrowserView(keyboardRouter: KeyboardRouter())
 }

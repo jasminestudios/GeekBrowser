@@ -52,7 +52,7 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     })();
     """
 
-    lazy var webView: KeyboardWebView = {
+    lazy var webView: WKWebView = {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
 
@@ -87,8 +87,7 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         config.userContentController.add(proxy, name: "console")
         config.userContentController.add(proxy, name: "focusState")
 
-        let webView = KeyboardWebView(frame: .zero, configuration: config)
-        webView.tabModel = self
+        let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
         webView.isFindInteractionEnabled = true  // native find bar (Cmd-F)
         webView.navigationDelegate = self
@@ -177,6 +176,20 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         }
     }
 
+    // MARK: - Keyboard scrolling
+
+    func scrollBy(dx: CGFloat, dy: CGFloat) {
+        let sv = webView.scrollView
+        let target = CGPoint(x: sv.contentOffset.x + dx * sv.bounds.width,
+                             y: sv.contentOffset.y + dy * sv.bounds.height)
+        sv.setContentOffset(target, animated: true)
+    }
+
+    func scrollToPageBottom() {
+        let sv = webView.scrollView
+        sv.setContentOffset(CGPoint(x: 0, y: max(0, sv.contentSize.height - sv.bounds.height)), animated: true)
+    }
+
     func deleteLinkHint() { webView.evaluateJavaScript("deleteLinkHint();", completionHandler: nil) }
     func selectNextHint() { webView.evaluateJavaScript("selectNextMaker();", completionHandler: nil) }
     func selectPrevHint() { webView.evaluateJavaScript("selectPrevMaker();", completionHandler: nil) }
@@ -259,11 +272,6 @@ extension TabModel: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        // Re-acquire keyboard focus after navigation so keyboard browsing keeps
-        // working once a link is followed (the content view resigns on nav).
-        if mode != .edit, webView.window != nil {
-            webView.becomeFirstResponder()
-        }
         // Record browse history for normal tabs only (never incognito).
         guard workspace != .incognito,
               let url = webView.url?.absoluteString,
