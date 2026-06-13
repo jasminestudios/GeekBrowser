@@ -1,7 +1,7 @@
 import XCTest
 @testable import GeekBrowser
 
-final class TabManagerTests: XCTestCase {
+final class TabManagerTests: DatabaseTestCase {
     /// Use a unique session id per test so rows don't collide with persisted
     /// app state or other tests.
     private func makeManager() -> TabManager {

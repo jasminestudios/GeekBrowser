@@ -1,8 +1,10 @@
 import XCTest
 @testable import GeekBrowser
 
-final class SuggestionsProviderTests: XCTestCase {
-    private let provider = SuggestionsProvider()
+final class SuggestionsProviderTests: DatabaseTestCase {
+    // lazy so it's created during the test (after setUp installs the isolated
+    // DB), not at instance construction which precedes setUp.
+    private lazy var provider = SuggestionsProvider()
 
     func testEmptyQueryReturnsNothing() {
         XCTAssertTrue(provider.suggestions(for: "  ", openTabs: []).isEmpty)

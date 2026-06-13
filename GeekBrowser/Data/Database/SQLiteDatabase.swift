@@ -11,9 +11,15 @@ import SQLite
 
 class SQLiteDatabase: NSObject {
     var name: String?
+    /// Bundled template to seed the writable copy from (defaults to `name`).
+    private let templateName: String
+    /// Directory for the writable copy (defaults to Application Support).
+    private let directory: URL?
 
-    public init(name: String) {
+    public init(name: String, templateName: String? = nil, directory: URL? = nil) {
         self.name = name
+        self.templateName = templateName ?? name
+        self.directory = directory
     }
 
     func initialize() {
@@ -79,24 +85,25 @@ class SQLiteDatabase: NSObject {
 
     /// Path to the bundled read-only template database (ships in the app bundle).
     private func sourcePath() -> String? {
-        guard let path = Bundle.main.path(forResource: name, ofType: "db") else {
-            Logger.shared.error("sourcePath(): bundled \(name ?? "?").db is missing")
+        guard let path = Bundle.main.path(forResource: templateName, ofType: "db") else {
+            Logger.shared.error("sourcePath(): bundled \(templateName).db is missing")
             return nil
         }
         return path
     }
 
-    /// Path to the writable database copy in Application Support.
+    /// Path to the writable database copy (Application Support, or an injected
+    /// directory for tests).
     private func dbPath() -> String? {
         guard let name else { return nil }
         do {
-            let dir = try FileManager().url(for: .applicationSupportDirectory,
-                                            in: .userDomainMask,
-                                            appropriateFor: nil,
-                                            create: true)
+            let dir = try directory ?? FileManager().url(for: .applicationSupportDirectory,
+                                                         in: .userDomainMask,
+                                                         appropriateFor: nil,
+                                                         create: true)
             return dir.appendingPathComponent("\(name).db").path
         } catch {
-            Logger.shared.error("dbPath(): could not resolve Application Support — \(error)")
+            Logger.shared.error("dbPath(): could not resolve database directory — \(error)")
             return nil
         }
     }

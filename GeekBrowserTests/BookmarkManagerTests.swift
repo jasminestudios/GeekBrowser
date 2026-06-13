@@ -4,7 +4,7 @@ import XCTest
 /// Exercises the ported SQLite data layer end-to-end (BrowserDatabase ->
 /// BookmarkTable) against the bundled `browser.db` template, proving the
 /// migration of the persistence stack works.
-final class BookmarkManagerTests: XCTestCase {
+final class BookmarkManagerTests: DatabaseTestCase {
     func testAddFindDeleteRoundTrip() throws {
         let manager = BookmarkManager()
         let unique = "https://geekbrowser.test/\(UUID().uuidString)"

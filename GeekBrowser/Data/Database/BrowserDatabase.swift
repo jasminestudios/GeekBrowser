@@ -17,7 +17,16 @@ class BrowserDatabase: NSObject {
             _shared?.updateIfNeeded()
             _shared?.initialize()
         }
-        
+
         return _shared!
+    }
+
+    /// Test hook: point the shared database at an isolated database (e.g. a temp
+    /// copy seeded from the `browser` template) so tests don't pollute the real
+    /// app database or interfere with one another. Pass `nil` to restore the
+    /// default lookup.
+    static func setSharedForTesting(_ database: SQLiteDatabase?) {
+        _shared = database
+        database?.initialize()
     }
 }

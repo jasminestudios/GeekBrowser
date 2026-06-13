@@ -1,7 +1,7 @@
 import XCTest
 @testable import GeekBrowser
 
-final class TopSitesProviderTests: XCTestCase {
+final class TopSitesProviderTests: DatabaseTestCase {
     func testAggregatesAndRanksByVisits() {
         let history = BrowseHistoryManager()
         let token = UUID().uuidString.prefix(8).lowercased()
