@@ -23,11 +23,14 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
 
     private var observations: [NSKeyValueObservation] = []
 
+    private let history = BrowseHistoryManager()
+
     lazy var webView: WKWebView = {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
+        webView.navigationDelegate = self
         observe(webView)
         return webView
     }()
@@ -94,4 +97,16 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     }
 
     deinit { observations.forEach { $0.invalidate() } }
+}
+
+// MARK: - WKNavigationDelegate
+
+extension TabModel: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // Record browse history for normal tabs only (never incognito).
+        guard workspace != .incognito,
+              let url = webView.url?.absoluteString,
+              !url.isEmpty, url != "about:blank" else { return }
+        history.add(url: url, title: webView.title ?? "")
+    }
 }

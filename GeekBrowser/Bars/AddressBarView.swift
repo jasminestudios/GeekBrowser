@@ -7,6 +7,7 @@ import SwiftUI
 struct AddressBarView: View {
     @ObservedObject var tab: TabModel
     @Binding var text: String
+    @Binding var isEditing: Bool
     let onSubmit: () -> Void
 
     @FocusState private var editing: Bool
@@ -40,6 +41,11 @@ struct AddressBarView: View {
         .padding(.vertical, 8)
         .onChange(of: editing) { focused in
             if focused { text = tab.urlString }   // reveal full URL for editing
+            isEditing = focused
+        }
+        .onChange(of: isEditing) { value in
+            // Allow the parent (e.g. choosing a suggestion) to end editing.
+            if editing != value { editing = value }
         }
     }
 

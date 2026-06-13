@@ -9,12 +9,23 @@ struct BrowserView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let tab = viewModel.tabManager.selectedTab {
-                AddressBarView(tab: tab, text: $viewModel.addressText, onSubmit: viewModel.submitAddress)
+                AddressBarView(tab: tab,
+                               text: $viewModel.addressText,
+                               isEditing: $viewModel.isEditing,
+                               onSubmit: viewModel.submitAddress)
                 progressBar(for: tab)
-                TitleBarView(tab: tab)
-                Divider()
-                WebView(tab: tab)
-                    .id(tab.id)
+
+                ZStack(alignment: .top) {
+                    VStack(spacing: 0) {
+                        TitleBarView(tab: tab)
+                        Divider()
+                        WebView(tab: tab)
+                            .id(tab.id)
+                    }
+                    if viewModel.isEditing && !viewModel.suggestions.isEmpty {
+                        SuggestionsView(items: viewModel.suggestions, onSelect: viewModel.choose)
+                    }
+                }
             } else {
                 emptyState
             }
@@ -24,6 +35,8 @@ struct BrowserView: View {
         .onReceive(viewModel.tabManager.$selectedTabID) { _ in
             viewModel.syncAddressFromSelection()
         }
+        .onChange(of: viewModel.addressText) { _ in viewModel.updateSuggestions() }
+        .onChange(of: viewModel.isEditing) { _ in viewModel.updateSuggestions() }
     }
 
     private func progressBar(for tab: TabModel) -> some View {
