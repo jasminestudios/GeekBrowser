@@ -5,8 +5,9 @@ DerivedData/
 xcuserdata/
 *.xcscmblueprint
 
-# XcodeGen generates this from project.yml
-GeekBrowser.xcodeproj/
+# Note: GeekBrowser.xcodeproj is generated from project.yml by XcodeGen, but is
+# committed so the repo can be opened in Xcode without running xcodegen first.
+# Per-user state inside it is still ignored below (xcuserdata, *.xcuserstate).
 
 # macOS
 .DS_Store

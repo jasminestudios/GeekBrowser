@@ -70,13 +70,18 @@ GeekBrowserUITests/         XCUITest flows (incognito, settings, console)
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonyz/XcodeGen):
 
 ```sh
-brew install xcodegen          # once
-cd GeekBrowser
-xcodegen generate              # regenerate GeekBrowser.xcodeproj after adding/removing files
-open GeekBrowser.xcodeproj     # then build/run the GeekBrowser scheme
+open GeekBrowser.xcodeproj     # build/run the GeekBrowser scheme
 ```
 
-`GeekBrowser.xcodeproj` is git-ignored — always regenerate it from `project.yml`.
+`GeekBrowser.xcodeproj` is committed for convenience, but it is generated from
+`project.yml` by [XcodeGen](https://github.com/yonyz/XcodeGen). After adding or
+removing source files, regenerate and commit it:
+
+```sh
+brew install xcodegen          # once
+cd GeekBrowser
+xcodegen generate              # rewrites GeekBrowser.xcodeproj from project.yml
+```
 
 ## Tests
 
