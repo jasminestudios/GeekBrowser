@@ -19,6 +19,7 @@ struct BrowserView: View {
                                onSettings: { showingSettings = true },
                                onConsole: { showingConsole.toggle() })
                 progressBar(for: tab)
+                if viewModel.isIncognito { privateBanner }
 
                 ZStack(alignment: .top) {
                     VStack(spacing: 0) {
@@ -42,8 +43,12 @@ struct BrowserView: View {
                 emptyState
             }
 
-            TabBarView(tabManager: viewModel.tabManager, onNewTab: viewModel.newTab)
+            TabBarView(tabManager: viewModel.tabManager,
+                       isIncognito: viewModel.isIncognito,
+                       onNewTab: viewModel.newTab,
+                       onToggleIncognito: viewModel.toggleWorkspace)
         }
+        .tint(viewModel.isIncognito ? .purple : .accentColor)
         .preferredColorScheme(settings.colorScheme)
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)
@@ -61,6 +66,19 @@ struct BrowserView: View {
             viewModel.tabManager.tabs.forEach { $0.applyContentBlocking() }
             viewModel.tabManager.selectedTab?.reload()
         }
+    }
+
+    private var privateBanner: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "eyeglasses")
+            Text("Private Browsing — history isn't saved")
+                .font(.caption)
+            Spacer()
+        }
+        .foregroundStyle(.purple)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .background(Color.purple.opacity(0.12))
     }
 
     private func progressBar(for tab: TabModel) -> some View {

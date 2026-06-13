@@ -9,4 +9,20 @@ final class GeekBrowserTests: DatabaseTestCase {
         let vm = BrowserViewModel()
         XCTAssertNotNil(vm.tabManager.selectedTab)
     }
+
+    func testIncognitoToggle() throws {
+        let vm = BrowserViewModel()
+        XCTAssertFalse(vm.isIncognito)
+        let normalManager = vm.tabManager
+
+        vm.toggleWorkspace()
+        XCTAssertTrue(vm.isIncognito)
+        XCTAssertTrue(vm.tabManager !== normalManager, "should switch to the incognito manager")
+        XCTAssertNotNil(vm.tabManager.selectedTab, "incognito workspace should have a tab")
+        XCTAssertEqual(vm.tabManager.workspace, .incognito)
+
+        vm.toggleWorkspace()
+        XCTAssertFalse(vm.isIncognito)
+        XCTAssertTrue(vm.tabManager === normalManager)
+    }
 }

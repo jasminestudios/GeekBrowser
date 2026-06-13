@@ -4,29 +4,44 @@ import SwiftUI
 /// collection-view cells. Horizontally scrolls open tabs with a new-tab button.
 struct TabBarView: View {
     @ObservedObject var tabManager: TabManager
+    let isIncognito: Bool
     let onNewTab: () -> Void
+    let onToggleIncognito: () -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(tabManager.tabs) { tab in
-                    TabChip(tab: tab,
-                            isSelected: tab.id == tabManager.selectedTabID,
-                            onSelect: { tabManager.select(tab) },
-                            onClose: { tabManager.closeTab(tab) })
-                }
-                Button(action: onNewTab) {
-                    Image(systemName: "plus")
-                        .frame(width: 34, height: 34)
-                        .background(Color.secondary.opacity(0.12))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-                .buttonStyle(.plain)
+        HStack(spacing: 8) {
+            Button(action: onToggleIncognito) {
+                Image(systemName: isIncognito ? "eyeglasses" : "eyeglasses")
+                    .frame(width: 34, height: 34)
+                    .background((isIncognito ? Color.purple : Color.secondary).opacity(isIncognito ? 0.25 : 0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .buttonStyle(.plain)
+            .foregroundStyle(isIncognito ? Color.purple : Color.secondary)
+            .accessibilityLabel(isIncognito ? "Exit Private Browsing" : "Private Browsing")
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(tabManager.tabs) { tab in
+                        TabChip(tab: tab,
+                                isSelected: tab.id == tabManager.selectedTabID,
+                                onSelect: { tabManager.select(tab) },
+                                onClose: { tabManager.closeTab(tab) })
+                    }
+                    Button(action: onNewTab) {
+                        Image(systemName: "plus")
+                            .frame(width: 34, height: 34)
+                            .background(Color.secondary.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.vertical, 6)
+            }
         }
-        .background(.bar)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 2)
+        .background(isIncognito ? Color.purple.opacity(0.12) : Color(.secondarySystemBackground))
     }
 }
 

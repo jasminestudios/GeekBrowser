@@ -19,6 +19,18 @@ final class BrowserViewModel: ObservableObject {
         workspace == .incognito ? incognitoTabManager : normalTabManager
     }
 
+    var isIncognito: Bool { workspace == .incognito }
+
+    /// Switch between the normal and incognito workspaces, ensuring the target
+    /// workspace has at least one tab.
+    func toggleWorkspace() {
+        workspace = isIncognito ? .normal : .incognito
+        if tabManager.tabs.isEmpty {
+            tabManager.newTab()
+        }
+        syncAddressFromSelection()
+    }
+
     init() {
         // Restore persisted tabs; open an empty start-page tab on a clean install.
         if normalTabManager.restoreTabs() == nil {
