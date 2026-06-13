@@ -43,6 +43,19 @@ final class BrowserViewModel: ObservableObject {
         addressText = ""
     }
 
+    /// Handle an incoming `geekbrowser://` deep link or http(s) URL (from the
+    /// ShareTo extension or another app). Opens the target in a new tab.
+    func handleOpenURL(_ url: URL) {
+        guard let share = URLShare.parseUrl(url: url) else { return }
+        switch share.type {
+        case .openGeekBrowserUrl, .openHttps:
+            if let target = share.url { tabManager.newTab(urlString: target) }
+        case .openGeekBrowserSearch:
+            if let text = share.text { tabManager.newTab(urlString: text) }
+        }
+        syncAddressFromSelection()
+    }
+
     func syncAddressFromSelection() {
         addressText = tabManager.selectedTab?.urlString ?? ""
     }

@@ -39,6 +39,7 @@ struct BrowserView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)
         }
+        .onOpenURL { url in viewModel.handleOpenURL(url) }
         .onReceive(viewModel.tabManager.$selectedTabID) { _ in
             viewModel.syncAddressFromSelection()
         }

@@ -29,14 +29,56 @@ targets:
     dependencies:
       - package: SQLite
         product: SQLite
+      - target: ShareTo
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.jasminestudios.GeekBrowser
-        INFOPLIST_KEY_CFBundleDisplayName: Geek Browser
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: GeekBrowser/Info.plist
+    info:
+      path: GeekBrowser/Info.plist
+      properties:
+        CFBundleDisplayName: Geek Browser
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: net.jasminestudios.GeekBrowser
+            CFBundleTypeRole: Editor
+            CFBundleURLSchemes:
+              - geekbrowser
+
+  ShareTo:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareTo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.jasminestudios.GeekBrowser.ShareTo
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: ShareTo/Info.plist
+    info:
+      path: ShareTo/Info.plist
+      properties:
+        CFBundleDisplayName: Geek Browser
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
 
   GeekBrowserTests:
     type: bundle.unit-test
