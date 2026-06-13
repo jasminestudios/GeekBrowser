@@ -21,6 +21,9 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     /// Captured JavaScript console output for the developer console panel.
     @Published var consoleEntries: [ConsoleEntry] = []
 
+    /// Keyboard-browsing mode (drives which key commands are active).
+    @Published var mode: BrowserMode = .view
+
     /// Desktop user-agent toggle (full wiring of UA string deferred).
     @Published var desktopMode: Bool = false
 
@@ -57,6 +60,9 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
                                   injectionTime: .atDocumentStart,
                                   forMainFrameOnly: false)
         config.userContentController.addUserScript(script)
+        if let linkHints = LinkHintScripts.userScript() {
+            config.userContentController.addUserScript(linkHints)
+        }
         config.userContentController.add(WeakScriptMessageProxy(delegate: self), name: "console")
 
         let webView = WKWebView(frame: .zero, configuration: config)
@@ -116,6 +122,47 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         guard let url else { return }
         urlString = url.absoluteString
         webView.load(URLRequest(url: url))
+    }
+
+    // MARK: - Keyboard link hints
+
+    /// Enter link-hint mode: overlay hint labels on links. Typing the hint
+    /// characters (typeLinkHint) filters and follows a link.
+    func enterLinkHints(newTab: Bool = false, hintCharacters: String = LinkHintScripts.defaultHintCharacters) {
+        mode = .link
+        let openInNewTab = newTab ? "true" : "false"
+        webView.evaluateJavaScript("""
+        settings.linkHintCharacters='\(hintCharacters)';
+        activateLinkHintsMode(\(openInNewTab), false);
+        selectNextMaker();
+        """, completionHandler: nil)
+    }
+
+    func exitLinkHints() {
+        mode = .view
+        webView.evaluateJavaScript("deactivateLinkHintsMode();", completionHandler: nil)
+    }
+
+    /// Feed a typed character to the hint matcher; it may follow a link, after
+    /// which the page returns to view mode.
+    func typeLinkHint(_ key: String) {
+        let escaped = key.replacingOccurrences(of: "'", with: "\\'")
+        webView.evaluateJavaScript("typeLinkHint('\(escaped)');") { [weak self] result, _ in
+            if let resultMode = result as? String, resultMode != "link" {
+                self?.mode = (resultMode == "edit") ? .edit : .view
+            }
+        }
+    }
+
+    func deleteLinkHint() { webView.evaluateJavaScript("deleteLinkHint();", completionHandler: nil) }
+    func selectNextHint() { webView.evaluateJavaScript("selectNextMaker();", completionHandler: nil) }
+    func selectPrevHint() { webView.evaluateJavaScript("selectPrevMaker();", completionHandler: nil) }
+
+    /// Open the currently selected hinted link; returns to view mode.
+    func openSelectedHint() {
+        webView.evaluateJavaScript("openSelectedMarker();") { [weak self] _, _ in
+            self?.mode = .view
+        }
     }
 
     /// Find text in the current page and scroll to/select the first match
