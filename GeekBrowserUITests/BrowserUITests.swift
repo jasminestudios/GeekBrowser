@@ -32,6 +32,16 @@ final class BrowserUITests: XCTestCase {
                        "private banner should disappear when leaving incognito")
     }
 
+    func testAddressFieldIsTypable() {
+        let app = launch()
+        let field = app.textFields["addressField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("example.com")
+        XCTAssertEqual(field.value as? String, "example.com",
+                       "the address field must accept typed input")
+    }
+
     func testSettingsSheetOpens() {
         let app = launch()
         let settings = app.buttons["settingsButton"]
