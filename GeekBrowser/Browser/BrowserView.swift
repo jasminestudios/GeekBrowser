@@ -45,6 +45,9 @@ struct BrowserView: View {
         }
         .onChange(of: viewModel.addressText) { _ in viewModel.updateSuggestions() }
         .onChange(of: viewModel.isEditing) { _ in viewModel.updateSuggestions() }
+        .onChange(of: settings.desktopMode) { _ in
+            viewModel.tabManager.selectedTab?.reload()  // apply desktop/mobile preference
+        }
     }
 
     private func progressBar(for tab: TabModel) -> some View {

@@ -108,6 +108,15 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
 // MARK: - WKNavigationDelegate
 
 extension TabModel: WKNavigationDelegate {
+    /// Honor the desktop-site preference per navigation.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 preferences: WKWebpagePreferences,
+                 decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
+        preferences.preferredContentMode = Settings.shared.desktopMode ? .desktop : .mobile
+        decisionHandler(.allow, preferences)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         // Record browse history for normal tabs only (never incognito).
         guard workspace != .incognito,

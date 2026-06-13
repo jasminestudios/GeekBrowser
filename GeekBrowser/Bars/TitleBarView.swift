@@ -8,9 +8,7 @@ struct TitleBarView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "globe")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            FaviconView(urlString: tab.urlString, size: 14)
             Text(tab.title.isEmpty ? (URL(string: tab.urlString)?.host ?? "Loading…") : tab.title)
                 .font(.caption.weight(.medium))
                 .lineLimit(1)

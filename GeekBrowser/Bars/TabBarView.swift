@@ -44,7 +44,7 @@ private struct TabChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "globe").font(.caption2).foregroundStyle(.secondary)
+            FaviconView(urlString: tab.urlString, size: 14)
             Text(label).lineLimit(1).font(.caption)
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.caption2)
