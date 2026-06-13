@@ -2,9 +2,11 @@ import XCTest
 @testable import GeekBrowser
 
 final class GeekBrowserTests: XCTestCase {
-    /// P0 sanity check that the test target builds and runs against the app module.
-    func testSkeletonBuilds() throws {
+    /// The view model opens or restores a tab on launch, so the address field
+    /// should reflect a selected tab rather than being empty.
+    func testViewModelOpensInitialTab() throws {
         let vm = BrowserViewModel()
-        XCTAssertEqual(vm.addressText, "")
+        XCTAssertNotNil(vm.tabManager.selectedTab)
+        XCTAssertFalse(vm.addressText.isEmpty)
     }
 }

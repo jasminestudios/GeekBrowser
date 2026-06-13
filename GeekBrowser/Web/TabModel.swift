@@ -1,0 +1,89 @@
+import Foundation
+import WebKit
+import Combine
+
+/// A single browser tab. Replaces the UIKit `Tab` (1,409 lines) god object with
+/// an `ObservableObject` that owns a `WKWebView` and publishes its navigation
+/// state for SwiftUI. The web view is created lazily and lives for the tab's
+/// lifetime so it survives SwiftUI view re-creation.
+final class TabModel: NSObject, ObservableObject, Identifiable {
+    /// Database row id (from `TabTable`). Stable identity for SwiftUI lists.
+    let id: Int
+    let workspace: Workspace
+
+    @Published var urlString: String = ""
+    @Published var title: String = ""
+    @Published var isLoading: Bool = false
+    @Published var estimatedProgress: Double = 0
+    @Published var canGoBack: Bool = false
+    @Published var canGoForward: Bool = false
+
+    /// Desktop user-agent toggle (full wiring of UA string deferred).
+    @Published var desktopMode: Bool = false
+
+    private var observations: [NSKeyValueObservation] = []
+
+    lazy var webView: WKWebView = {
+        let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.allowsBackForwardNavigationGestures = true
+        observe(webView)
+        return webView
+    }()
+
+    init(id: Int, workspace: Workspace = .normal, urlString: String = "") {
+        self.id = id
+        self.workspace = workspace
+        self.urlString = urlString
+        super.init()
+    }
+
+    // MARK: - Navigation
+
+    /// Load a user-entered string, normalising via the shared parser so bare
+    /// domains and search terms behave the same as in the original browser.
+    func load(_ input: String) {
+        guard let instruction = InstructionParser.shared.parse(str: input) else { return }
+        let target: String?
+        switch instruction.type {
+        case .url:        target = instruction.url
+        default:          target = instruction.url ?? input  // search handled in later phases
+        }
+        guard let target, let url = URL(string: target) else { return }
+        webView.load(URLRequest(url: url))
+    }
+
+    func loadURL(_ url: URL) { webView.load(URLRequest(url: url)) }
+    func goBack()    { webView.goBack() }
+    func goForward() { webView.goForward() }
+    func reload()    { webView.reload() }
+    func stop()      { webView.stopLoading() }
+
+    // MARK: - KVO bridge → @Published
+
+    private func observe(_ webView: WKWebView) {
+        observations = [
+            webView.observe(\.url, options: [.initial, .new]) { [weak self] wv, _ in
+                if let url = wv.url?.absoluteString { self?.urlString = url }
+            },
+            webView.observe(\.title, options: [.initial, .new]) { [weak self] wv, _ in
+                self?.title = wv.title ?? ""
+            },
+            webView.observe(\.isLoading, options: [.initial, .new]) { [weak self] wv, _ in
+                self?.isLoading = wv.isLoading
+            },
+            webView.observe(\.estimatedProgress, options: [.initial, .new]) { [weak self] wv, _ in
+                self?.estimatedProgress = wv.estimatedProgress
+            },
+            webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] wv, _ in
+                self?.canGoBack = wv.canGoBack
+            },
+            webView.observe(\.canGoForward, options: [.initial, .new]) { [weak self] wv, _ in
+                self?.canGoForward = wv.canGoForward
+            },
+        ]
+    }
+
+    deinit { observations.forEach { $0.invalidate() } }
+}
