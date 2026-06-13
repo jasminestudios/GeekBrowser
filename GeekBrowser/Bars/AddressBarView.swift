@@ -10,6 +10,7 @@ struct AddressBarView: View {
     @Binding var isEditing: Bool
     let onSubmit: () -> Void
     var onSettings: () -> Void = {}
+    var onConsole: () -> Void = {}
 
     @FocusState private var editing: Bool
 
@@ -37,6 +38,7 @@ struct AddressBarView: View {
                 ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
             }
 
+            Button(action: onConsole) { Image(systemName: "terminal") }
             Button(action: onSettings) { Image(systemName: "gearshape") }
         }
         .font(.body)

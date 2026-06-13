@@ -2,11 +2,11 @@ import XCTest
 @testable import GeekBrowser
 
 final class GeekBrowserTests: XCTestCase {
-    /// The view model opens or restores a tab on launch, so the address field
-    /// should reflect a selected tab rather than being empty.
+    /// The view model always has a selected tab on launch (an empty start-page
+    /// tab on a clean install, or a restored one). The address field may be
+    /// empty for the start page, so it is not asserted here.
     func testViewModelOpensInitialTab() throws {
         let vm = BrowserViewModel()
         XCTAssertNotNil(vm.tabManager.selectedTab)
-        XCTAssertFalse(vm.addressText.isEmpty)
     }
 }

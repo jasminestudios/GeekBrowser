@@ -18,6 +18,9 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     @Published var canGoBack: Bool = false
     @Published var canGoForward: Bool = false
 
+    /// Captured JavaScript console output for the developer console panel.
+    @Published var consoleEntries: [ConsoleEntry] = []
+
     /// Desktop user-agent toggle (full wiring of UA string deferred).
     @Published var desktopMode: Bool = false
 
@@ -25,15 +28,45 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
 
     private let history = BrowseHistoryManager()
 
+    /// JS injected at document start: forward console.* calls to the native
+    /// console panel (the signature "Geek Browser" developer feature).
+    private static let consoleCaptureJS = """
+    (function() {
+      function send(level, args) {
+        try {
+          var text = Array.prototype.map.call(args, function(a) {
+            try { return (typeof a === 'object') ? JSON.stringify(a) : String(a); }
+            catch (e) { return String(a); }
+          }).join(' ');
+          window.webkit.messageHandlers.console.postMessage({ level: level, text: text });
+        } catch (e) {}
+      }
+      ['log','info','warn','error','debug'].forEach(function(level) {
+        var original = console[level];
+        console[level] = function() { send(level, arguments); if (original) original.apply(console, arguments); };
+      });
+      window.addEventListener('error', function(e) { send('error', [e.message]); });
+    })();
+    """
+
     lazy var webView: WKWebView = {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+
+        let script = WKUserScript(source: Self.consoleCaptureJS,
+                                  injectionTime: .atDocumentStart,
+                                  forMainFrameOnly: false)
+        config.userContentController.addUserScript(script)
+        config.userContentController.add(WeakScriptMessageProxy(delegate: self), name: "console")
+
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
         webView.navigationDelegate = self
         observe(webView)
         return webView
     }()
+
+    func clearConsole() { consoleEntries.removeAll() }
 
     init(id: Int, workspace: Workspace = .normal, urlString: String = "") {
         self.id = id
@@ -117,11 +150,28 @@ extension TabModel: WKNavigationDelegate {
         decisionHandler(.allow, preferences)
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        consoleEntries.removeAll()  // fresh console per page load
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         // Record browse history for normal tabs only (never incognito).
         guard workspace != .incognito,
               let url = webView.url?.absoluteString,
               !url.isEmpty, url != "about:blank" else { return }
         history.add(url: url, title: webView.title ?? "")
+    }
+}
+
+// MARK: - WKScriptMessageHandler (console capture)
+
+extension TabModel: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "console",
+              let body = message.body as? [String: Any] else { return }
+        let level = ConsoleEntry.Level(rawValue: body["level"] as? String ?? "log") ?? .log
+        let text = body["text"] as? String ?? ""
+        consoleEntries.append(ConsoleEntry(level: level, text: text))
+        if consoleEntries.count > 500 { consoleEntries.removeFirst(consoleEntries.count - 500) }
     }
 }

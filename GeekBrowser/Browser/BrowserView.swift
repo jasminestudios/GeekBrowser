@@ -7,6 +7,7 @@ struct BrowserView: View {
     @StateObject private var viewModel = BrowserViewModel()
     @StateObject private var settings = AppSettings()
     @State private var showingSettings = false
+    @State private var showingConsole = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,7 +16,8 @@ struct BrowserView: View {
                                text: $viewModel.addressText,
                                isEditing: $viewModel.isEditing,
                                onSubmit: viewModel.submitAddress,
-                               onSettings: { showingSettings = true })
+                               onSettings: { showingSettings = true },
+                               onConsole: { showingConsole.toggle() })
                 progressBar(for: tab)
 
                 ZStack(alignment: .top) {
@@ -31,6 +33,9 @@ struct BrowserView: View {
                     }
                     if viewModel.isEditing && !viewModel.suggestions.isEmpty {
                         SuggestionsView(items: viewModel.suggestions, onSelect: viewModel.choose)
+                    }
+                    if showingConsole {
+                        VStack { Spacer(); ConsoleView(tab: tab, onClose: { showingConsole = false }) }
                     }
                 }
             } else {
