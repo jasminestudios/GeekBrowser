@@ -61,6 +61,7 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
+        webView.isFindInteractionEnabled = true  // native find bar (Cmd-F)
         webView.navigationDelegate = self
         observe(webView)
         return webView
@@ -96,6 +97,13 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
     /// domains and search terms behave the same as in the original browser.
     func load(_ input: String) {
         guard let instruction = InstructionParser.shared.parse(str: input) else { return }
+
+        // "/foo" searches within the current page rather than navigating.
+        if instruction.type == .textSearch, let term = instruction.searchString, !term.isEmpty {
+            findInPage(term)
+            return
+        }
+
         let url: URL?
         switch instruction.type {
         case .url:
@@ -103,12 +111,23 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         case .webSearch:
             url = SearchURLBuilder.url(for: instruction.searchString ?? input)
         default:
-            // text search / commands aren't navigations yet; fall back to search.
             url = instruction.url.flatMap { URL(string: $0) } ?? SearchURLBuilder.url(for: input)
         }
         guard let url else { return }
         urlString = url.absoluteString
         webView.load(URLRequest(url: url))
+    }
+
+    /// Find text in the current page and scroll to/select the first match
+    /// (window.find). The native find bar is also available via
+    /// findInteractionEnabled (e.g. Cmd-F on iPad).
+    func findInPage(_ text: String) {
+        let escaped = text
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "'", with: "\\'")
+        webView.evaluateJavaScript(
+            "window.getSelection().removeAllRanges(); window.find('\(escaped)');",
+            completionHandler: nil)
     }
 
     func loadURL(_ url: URL) { webView.load(URLRequest(url: url)) }
