@@ -14,7 +14,7 @@ class CommandHistoryManager: NSObject {
     var current: CommandHistoryRow?
     
     override init() {
-        commandTable = CommandHistoryTable(connection: try! BrowserDatabase.shared().connection())
+        commandTable = CommandHistoryTable(connection: BrowserDatabase.connection())
     }
     
     func reset() {

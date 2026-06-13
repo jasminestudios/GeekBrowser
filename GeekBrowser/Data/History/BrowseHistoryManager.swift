@@ -21,7 +21,7 @@ class BrowseHistoryManager: NSObject {
     var historyTable: HistoryTable
     
     override init() {
-        historyTable = HistoryTable(connection: try! BrowserDatabase.shared().connection())
+        historyTable = HistoryTable(connection: BrowserDatabase.connection())
     }
     
     func add(url: String, title: String) {

@@ -37,7 +37,7 @@ class BookmarkManager: NSObject {
     var bookmarkTable: BookmarkTable
     
     override init() {
-        bookmarkTable = BookmarkTable(connection: try! BrowserDatabase.shared().connection())
+        bookmarkTable = BookmarkTable(connection: BrowserDatabase.connection())
     }
     
     public func addBookmark(url: String, title: String, parentId: Int? = nil) -> Int? {

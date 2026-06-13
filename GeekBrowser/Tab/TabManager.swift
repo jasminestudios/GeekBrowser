@@ -15,8 +15,8 @@ final class TabManager: ObservableObject {
     let workspace: Workspace
     private let sceneSessionId: String
 
-    private let tabTable = TabTable(connection: try! BrowserDatabase.shared().connection())
-    private let currentTabTable = CurrentTabTable(connection: try! BrowserDatabase.shared().connection())
+    private let tabTable = TabTable(connection: BrowserDatabase.connection())
+    private let currentTabTable = CurrentTabTable(connection: BrowserDatabase.connection())
 
     init(workspace: Workspace = .normal, sceneSessionId: String = "default") {
         self.workspace = workspace
