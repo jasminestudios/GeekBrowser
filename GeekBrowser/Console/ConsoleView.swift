@@ -54,5 +54,6 @@ struct ConsoleView: View {
         }
         .frame(height: 220)
         .background(.regularMaterial)
+        .accessibilityIdentifier("consolePanel")
     }
 }

@@ -39,7 +39,9 @@ struct AddressBarView: View {
             }
 
             Button(action: onConsole) { Image(systemName: "terminal") }
+                .accessibilityIdentifier("consoleButton")
             Button(action: onSettings) { Image(systemName: "gearshape") }
+                .accessibilityIdentifier("settingsButton")
         }
         .font(.body)
         .padding(.horizontal, 12)

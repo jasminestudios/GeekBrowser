@@ -91,12 +91,25 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.jasminestudios.GeekBrowserTests
 
+  GeekBrowserUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GeekBrowserUITests
+    dependencies:
+      - target: GeekBrowser
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.jasminestudios.GeekBrowserUITests
+
 schemes:
   GeekBrowser:
     build:
       targets:
         GeekBrowser: all
         GeekBrowserTests: [test]
+        GeekBrowserUITests: [test]
     test:
       targets:
         - GeekBrowserTests
+        - GeekBrowserUITests

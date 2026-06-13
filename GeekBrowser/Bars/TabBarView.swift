@@ -19,6 +19,7 @@ struct TabBarView: View {
             .buttonStyle(.plain)
             .foregroundStyle(isIncognito ? Color.purple : Color.secondary)
             .accessibilityLabel(isIncognito ? "Exit Private Browsing" : "Private Browsing")
+            .accessibilityIdentifier("incognitoButton")
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

@@ -79,6 +79,7 @@ struct BrowserView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
         .background(Color.purple.opacity(0.12))
+        .accessibilityIdentifier("privateBanner")
     }
 
     private func progressBar(for tab: TabModel) -> some View {
