@@ -6,14 +6,21 @@ import Combine
 /// `ObservableObject`. Persistence is delegated to the ported `TabTable` /
 /// `CurrentTabTable`.
 ///
-/// Multi-window scene sessions land in P6; for now a single default session id
+/// Multi-window scene sessions land later; for now a single default session id
 /// is used so persistence is real but window-scoped state is simplified.
+///
+/// Incognito workspaces are **ephemeral**: they never touch the database (no
+/// tab rows, no current-tab pointer, no restore), so private browsing leaves no
+/// trace on disk.
 final class TabManager: ObservableObject {
     @Published private(set) var tabs: [TabModel] = []
     @Published var selectedTabID: Int?
 
     let workspace: Workspace
     private let sceneSessionId: String
+    private var ephemeral: Bool { workspace == .incognito }
+    /// In-memory id source for ephemeral (incognito) tabs, which get no DB row.
+    private var ephemeralIdSeed = -1
 
     private let tabTable = TabTable(connection: BrowserDatabase.connection())
     private let currentTabTable = CurrentTabTable(connection: BrowserDatabase.connection())
@@ -32,7 +39,13 @@ final class TabManager: ObservableObject {
 
     @discardableResult
     func newTab(urlString: String = "") -> TabModel {
-        let id = tabTable.new()
+        let id: Int
+        if ephemeral {
+            id = ephemeralIdSeed
+            ephemeralIdSeed -= 1
+        } else {
+            id = tabTable.new()
+        }
         let tab = TabModel(id: id, workspace: workspace, urlString: urlString)
         tabs.append(tab)
         selectedTabID = id
@@ -43,6 +56,7 @@ final class TabManager: ObservableObject {
 
     func select(_ tab: TabModel) {
         selectedTabID = tab.id
+        guard !ephemeral else { return }
         currentTabTable.set(sceneSessionId: sceneSessionId,
                             workspace: workspace,
                             currentTabIndex: index(of: tab) ?? -1)
@@ -51,7 +65,7 @@ final class TabManager: ObservableObject {
     func closeTab(_ tab: TabModel) {
         guard let idx = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
         tabs.remove(at: idx)
-        tabTable.delete(id: tab.id)
+        if !ephemeral { tabTable.delete(id: tab.id) }
         if selectedTabID == tab.id {
             let newIndex = min(idx, tabs.count - 1)
             selectedTabID = tabs.indices.contains(newIndex) ? tabs[newIndex].id : nil
@@ -60,8 +74,10 @@ final class TabManager: ObservableObject {
 
     // MARK: - Persistence
 
-    /// Write a tab's current state back to the database. Call after navigation.
+    /// Write a tab's current state back to the database. No-op for incognito
+    /// (ephemeral) workspaces, which never persist.
     func persist(_ tab: TabModel) {
+        guard !ephemeral else { return }
         let row = TabRow()
         row.id = tab.id
         row.workspace = workspace.rawValue
@@ -75,9 +91,10 @@ final class TabManager: ObservableObject {
     }
 
     /// Recreate tabs persisted for this session/workspace. Returns the tab that
-    /// should be selected, if any.
+    /// should be selected, if any. Incognito never restores.
     @discardableResult
     func restoreTabs() -> TabModel? {
+        guard !ephemeral else { return nil }
         let rows = tabTable.list(sceneSessionId: sceneSessionId, workspace: workspace)
             .sorted { ($0.index ?? 0) < ($1.index ?? 0) }
         tabs = rows.compactMap { row in

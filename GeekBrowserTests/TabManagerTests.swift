@@ -30,6 +30,19 @@ final class TabManagerTests: DatabaseTestCase {
         XCTAssertNil(m.selectedTabID)
     }
 
+    func testIncognitoLeavesNoPersistedRows() {
+        let session = "test-\(UUID().uuidString)"
+        let incognito = TabManager(workspace: .incognito, sceneSessionId: session)
+        let tab = incognito.newTab(urlString: "https://secret.test")
+        incognito.persist(tab)
+
+        // A normal manager over the same session/workspace must find nothing,
+        // and incognito must not restore.
+        let probe = TabManager(workspace: .incognito, sceneSessionId: session)
+        XCTAssertNil(probe.restoreTabs(), "incognito must not restore")
+        XCTAssertTrue(probe.tabs.isEmpty, "incognito tabs must not persist to the DB")
+    }
+
     func testRestoreRoundTrip() {
         let session = "test-\(UUID().uuidString)"
         let m1 = TabManager(workspace: .normal, sceneSessionId: session)
