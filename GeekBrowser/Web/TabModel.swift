@@ -63,7 +63,29 @@ final class TabModel: NSObject, ObservableObject, Identifiable {
         if let linkHints = LinkHintScripts.userScript() {
             config.userContentController.addUserScript(linkHints)
         }
-        config.userContentController.add(WeakScriptMessageProxy(delegate: self), name: "console")
+        // Track focus of editable elements so keyboard browsing yields to typing.
+        let focusJS = """
+        (function() {
+          function editable(el) {
+            if (!el) return false;
+            if (el.isContentEditable) return true;
+            var t = (el.tagName || '').toLowerCase();
+            return t === 'input' || t === 'textarea' || t === 'select';
+          }
+          document.addEventListener('focusin', function(e) {
+            if (editable(e.target)) window.webkit.messageHandlers.focusState.postMessage(true);
+          }, true);
+          document.addEventListener('focusout', function() {
+            window.webkit.messageHandlers.focusState.postMessage(false);
+          }, true);
+        })();
+        """
+        config.userContentController.addUserScript(
+            WKUserScript(source: focusJS, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+
+        let proxy = WeakScriptMessageProxy(delegate: self)
+        config.userContentController.add(proxy, name: "console")
+        config.userContentController.add(proxy, name: "focusState")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
@@ -248,6 +270,14 @@ extension TabModel: WKNavigationDelegate {
 
 extension TabModel: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "focusState" {
+            // A page text field gained/lost focus → switch edit mode so keyboard
+            // browsing keys yield to typing (never override link mode).
+            if mode != .link {
+                mode = (message.body as? Bool == true) ? .edit : .view
+            }
+            return
+        }
         guard message.name == "console",
               let body = message.body as? [String: Any] else { return }
         let level = ConsoleEntry.Level(rawValue: body["level"] as? String ?? "log") ?? .log

@@ -28,7 +28,7 @@ struct BrowserView: View {
                         } else {
                             TitleBarView(tab: tab)
                             Divider()
-                            WebView(tab: tab)
+                            WebView(tab: tab, actions: keyboardActions(for: tab))
                                 .id(tab.id)
                         }
                     }
@@ -50,13 +50,6 @@ struct BrowserView: View {
         }
         .tint(viewModel.isIncognito ? .purple : .accentColor)
         .background(keyboardCommands)
-        .background(keyInputLayer)
-        .onChange(of: viewModel.isEditing) { editing in
-            // Address-bar focus puts the tab in edit mode so the key layer cedes
-            // keys to the field; leaving editing returns to view mode.
-            guard let tab = viewModel.tabManager.selectedTab, tab.mode != .link else { return }
-            tab.mode = editing ? .edit : .view
-        }
         .preferredColorScheme(settings.colorScheme)
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(settings: settings)
@@ -90,22 +83,17 @@ struct BrowserView: View {
         .accessibilityHidden(true)
     }
 
-    /// Invisible hardware-keyboard responder for keyboard browsing.
-    @ViewBuilder
-    private var keyInputLayer: some View {
-        if let tab = viewModel.tabManager.selectedTab {
-            KeyInputView(tab: tab, isEditing: viewModel.isEditing, actions: KeyboardActions(
-                newTab: viewModel.newTab,
-                closeTab: viewModel.closeCurrentTab,
-                nextTab: viewModel.nextTab,
-                prevTab: viewModel.prevTab,
-                focusAddress: viewModel.focusAddressBar,
-                reload: { tab.reload() },
-                goBack: { tab.goBack() },
-                goForward: { tab.goForward() }))
-            .frame(width: 0, height: 0)
-            .accessibilityHidden(true)
-        }
+    /// Keyboard-browsing actions for the web container's key commands.
+    private func keyboardActions(for tab: TabModel) -> KeyboardActions {
+        KeyboardActions(
+            newTab: viewModel.newTab,
+            closeTab: viewModel.closeCurrentTab,
+            nextTab: viewModel.nextTab,
+            prevTab: viewModel.prevTab,
+            focusAddress: viewModel.focusAddressBar,
+            reload: { tab.reload() },
+            goBack: { tab.goBack() },
+            goForward: { tab.goForward() })
     }
 
     private var privateBanner: some View {
