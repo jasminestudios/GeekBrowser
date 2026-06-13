@@ -13,4 +13,5 @@ GeekBrowser.xcodeproj/
 
 # SwiftPM
 .swiftpm/
+.swiftpm-cache/
 .build/

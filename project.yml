@@ -6,6 +6,11 @@ options:
   createIntermediateGroups: true
   developmentLanguage: en
 
+packages:
+  SQLite:
+    url: https://github.com/stephencelis/SQLite.swift
+    from: "0.15.3"
+
 settings:
   base:
     MARKETING_VERSION: "2.0.0"
@@ -21,6 +26,9 @@ targets:
     platform: iOS
     sources:
       - path: GeekBrowser
+    dependencies:
+      - package: SQLite
+        product: SQLite
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.jasminestudios.GeekBrowser
