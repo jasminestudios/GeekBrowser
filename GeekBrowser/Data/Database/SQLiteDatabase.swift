@@ -11,39 +11,52 @@ import SQLite
 
 class SQLiteDatabase: NSObject {
     var name: String?
-    
+
     public init(name: String) {
         self.name = name
     }
-    
+
     func initialize() {
-        let f = FileManager.init()
-        
-        if (f.fileExists(atPath: dbPath()) == false) {
-            try! f.copyItem(atPath: sourcePath(), toPath: dbPath())
+        guard let source = sourcePath(), let target = dbPath() else { return }
+        let f = FileManager()
+        if f.fileExists(atPath: target) == false {
+            do {
+                try f.copyItem(atPath: source, toPath: target)
+            } catch {
+                Logger.shared.error("initialize(): failed to seed database — \(error)")
+            }
         }
     }
-    
+
     func clean() {
-        let f = FileManager.init()
-        if (f.fileExists(atPath: dbPath()) == true) {
-            try! f.removeItem(atPath: dbPath())
-        }
-        try! f.copyItem(atPath: sourcePath(), toPath: dbPath())
-    }
-    
-    func updateIfNeeded() {
+        guard let source = sourcePath(), let target = dbPath() else { return }
+        let f = FileManager()
         do {
-            let f = FileManager.init()
-            if (f.fileExists(atPath: dbPath()) == true) {
-                let templateMeta = MetadataTable(connection: try Connection(sourcePath()))
-                let targetMeta = MetadataTable(connection: try Connection(dbPath()))
-                
+            if f.fileExists(atPath: target) {
+                try f.removeItem(atPath: target)
+            }
+            try f.copyItem(atPath: source, toPath: target)
+        } catch {
+            Logger.shared.error("clean(): failed to reset database — \(error)")
+        }
+    }
+
+    func updateIfNeeded() {
+        guard let source = sourcePath(), let target = dbPath() else {
+            Logger.shared.error("updateIfNeeded(): missing database paths")
+            return
+        }
+        do {
+            let f = FileManager()
+            if f.fileExists(atPath: target) {
+                let templateMeta = MetadataTable(connection: try Connection(source))
+                let targetMeta = MetadataTable(connection: try Connection(target))
+
                 let v1 = templateMeta.getVersion()
                 let v2 = targetMeta.getVersion()
-                
-                if (v1 != nil) {
-                    if (v2 == nil || v1!.compare(v2!, options: .numeric) == .orderedDescending) {
+
+                if let v1 {
+                    if (v2 == nil || v1.compare(v2!, options: .numeric) == .orderedDescending) {
                         clean()
                         Logger.shared.info("clean(): override browser database")
                     }
@@ -52,20 +65,39 @@ class SQLiteDatabase: NSObject {
                 clean()
             }
         } catch {
-            Logger.shared.error("error updating database")
+            Logger.shared.error("error updating database — \(error)")
         }
     }
-    
+
     func connection() throws -> Connection {
-        let db = try Connection(dbPath());
-        return db;
+        guard let target = dbPath() else {
+            throw NSError(domain: "SQLiteDatabase", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: "Could not resolve database path"])
+        }
+        return try Connection(target)
     }
-    
-    private func sourcePath() -> String {
-        return Bundle.main.path(forResource: self.name, ofType: "db")!
+
+    /// Path to the bundled read-only template database (ships in the app bundle).
+    private func sourcePath() -> String? {
+        guard let path = Bundle.main.path(forResource: name, ofType: "db") else {
+            Logger.shared.error("sourcePath(): bundled \(name ?? "?").db is missing")
+            return nil
+        }
+        return path
     }
-    
-    private func dbPath() -> String {
-        return try! FileManager().url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("\(self.name!).db").path
+
+    /// Path to the writable database copy in Application Support.
+    private func dbPath() -> String? {
+        guard let name else { return nil }
+        do {
+            let dir = try FileManager().url(for: .applicationSupportDirectory,
+                                            in: .userDomainMask,
+                                            appropriateFor: nil,
+                                            create: true)
+            return dir.appendingPathComponent("\(name).db").path
+        } catch {
+            Logger.shared.error("dbPath(): could not resolve Application Support — \(error)")
+            return nil
+        }
     }
 }
